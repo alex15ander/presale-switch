@@ -19,14 +19,14 @@ article{align-items:start;grid-template-columns:minmax(330px,36%) minmax(0,1fr)}
 <label><span>兩戶各自違約金率（%）</span><input type="number" min="0" max="100" step="any" required value="15"></label>
 <hr><h2>02　實際換房條件</h2>
 <label><span>預售<em class="early">前期</em>戶加價（萬元）</span><input type="number" step="any" required value="0"></label>
-<input id="slider" type="range" min="-100" max="400" value="0" aria-label="調整總加價"><small>拖曳模擬議價，折讓請填負數。填 0 代表按原價承接。</small>
+<input id="slider" type="range" min="-250" max="100" value="0" aria-label="調整總加價"><small>拖曳模擬議價，折讓請填負數。填 0 代表按原價承接。</small>
 <label><span>額外費用（萬元）</span><input type="number" min="0" step="any" required value="0"></label>
 <small>可合計仲介費、手續費、稅費及其他新增支出。</small></form><hr><b id="mini"></b></section>
 <div><aside aria-live="polite"><svg viewBox="0 0 240 210" fill="none" stroke="#b8efcf" stroke-width="2"><path d="M2 210V95L70 64 114 87V210M70 64V210M114 87V30L175 5 237 38V210M175 5V210M12 113L58 94M12 134L58 115M12 155L58 136M12 176L58 157M127 48L163 33M127 74L163 59M127 100L163 85M127 126L163 111M127 152L163 137M127 178L163 163M190 36V210M205 44V210M220 52V210"/></svg><div id="result"></div></aside>
 <section id="details"><h2>總支出比較 <small>／ 萬元</small></h2>
 <div class="row"><span>繼續履約 · 預售<em class="late">後期</em>戶</span><b id="original"></b></div><div class="track"><i id="stay"></i></div>
 <div class="row"><span>解約換房 · 承接 預售<em class="early">前期</em>戶</span><b id="total"></b></div><div class="track"><i id="buy"></i><i id="fee"></i><i id="extra"></i></div>
-<small>滑鼠移到色條或點按查看金額與占比</small><div id="lines"></div><hr><h2>損益兩平交會圖</h2><div class="key"><span>━ 後期買方打平價</span><span>━ 前期賣方開價</span><span>● 目前開價</span></div><div id="graph"></div><input id="adjust" type="range" min="-100" max="400" aria-label="圖表調整前期加價"><div class="row"><small>拖曳調整前期加價</small><b id="amount"></b></div><div class="note" id="limit"></div><hr><h2>如果兩戶各自解約</h2><div id="both"></div><small>承接情境假設 預售<em class="early">前期</em>戶轉讓合約，只有 預售<em class="late">後期</em>戶解約。若兩戶都解約，需另向建商確認重新出售價格。</small></section></div></article>
+<small>滑鼠移到色條或點按查看金額與占比</small><div id="lines"></div><hr><h2>損益兩平交會圖</h2><div class="key"><span>━ 後期買方打平價</span><span>━ 前期賣方開價</span><span>● 目前開價</span></div><div id="graph"></div><input id="adjust" type="range" min="-250" max="100" aria-label="圖表調整前期加價"><div class="row"><small>拖曳調整前期加價</small><b id="amount"></b></div><div class="note" id="limit"></div><hr><h2>如果兩戶各自解約</h2><div id="both"></div><small>承接情境假設 預售<em class="early">前期</em>戶轉讓合約，只有 預售<em class="late">後期</em>戶解約。若兩戶都解約，需另向建商確認重新出售價格。</small></section></div></article>
 <footer>試算以單價 × 坪數作為房地總價，未另計車位。違約金按輸入比例估算，實際金額須核對契約、已繳價款與解約條件。能否換約須依簽約日期及適用法規判斷，並確認契約狀態、建商同意及承接價格。請先確認可承接再解約。<a href="https://pip.moi.gov.tw/V3/G/SCRG0501.aspx">內政部案例</a></footer></main>
 <script>
 const el=id=>document.getElementById(id), fields=[...document.querySelectorAll('input[type=number]')],fmt=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:4}),row=(s,n)=>'<div class="row"><span>'+s+'</span><b>'+fmt(n)+'</b></div>',put=(id,s)=>el(id).innerHTML=s;
