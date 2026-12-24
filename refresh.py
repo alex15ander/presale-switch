@@ -16,14 +16,14 @@ def rows(f):
         assert len(names)>=10
         for n in names:
             with z.open(n) as src:
-                reader=csv.DictReader(line.replace(chr(0),'') for line in io.TextIOWrapper(src,encoding='utf-8-sig'))
+                reader=csv.DictReader((line.replace(chr(0),'').replace(chr(34),'') if line.count(chr(34))%2 else line.replace(chr(0),'')) for line in io.TextIOWrapper(src,encoding='utf-8-sig'))
                 assert '建案名稱' in reader.fieldnames
                 next(reader,None)
                 for r in reader:
                     date=r['交易年月日'].strip()
-                    name=r['建案名稱'].strip()
-                    code=r['編號'].strip()
-                    if not code:continue
+                    name=(r['建案名稱'] or '').strip()
+                    code=(r['編號'] or '').strip()
+                    if not code or not name and not r.get('解約情形'):continue
                     if (r.get('解約情形') or '').strip():
                         yield code,None
                         continue
