@@ -9,9 +9,16 @@ article{align-items:start;grid-template-columns:minmax(330px,36%) minmax(0,1fr)}
 @media(min-width:900px) and (min-height:760px){article>section{position:sticky;top:14px}}
 @media(max-width:820px){article{display:flex;flex-direction:column;align-items:stretch}main{max-width:650px}section,aside{padding:16px}.row{font-size:14px}header{letter-spacing:0;font-size:14px}button{font-size:13px;padding:7px 9px}input[type=number]{width:90px}label{min-height:44px}#mini{display:block;text-align:center}input[type=range]{height:30px;margin:4px 0}.track{height:32px}}
 @media print{#tip{display:none}article{display:block}article>section{position:static}#graph,.note,aside{break-inside:avoid}}
+.market{margin-bottom:20px;padding:18px 22px}.market h2{margin:0}.market .row{flex-wrap:wrap;margin-top:0}.pick{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;margin-bottom:10px}select{min-width:0;padding:10px;border-radius:10px;border:1px solid #bacdc5;background:white;font-size:16px;color:inherit}#apply{background:#126958;color:white}#apply:disabled{background:#dde7e3;color:#526660;cursor:default}.history{display:flex;align-items:end;gap:10px;overflow-x:auto;padding:10px 0;font-size:13px;text-align:center}.history>div{min-width:54px;flex:1}.history>div>div{max-width:48px;margin:auto;border-radius:5px 5px 0 0}#trend:not(:empty){margin:12px 0;padding:12px;background:#f2f7f4;border-radius:12px;font-size:14px}@media(max-width:760px){.pick{grid-template-columns:1fr 1fr}.pick>*{min-width:0}#project,#apply{grid-column:1/-1}.market{padding:14px}}@media print{.history{display:none}}
 </style>
 <div id="tip" role="tooltip" hidden></div><main><header>購屋試算<div><button id="reset">重設</button> <button onclick="print()">列印 / PDF</button></div></header>
 <h1>預售屋買貴了，解約換房划算嗎？</h1><p>站在預售<em class="late">後期</em>買方的角度，比較繼續履約與解約後承接 預售<em class="early">前期</em>戶的總支出。</p>
+<section class="market">
+<div class="row"><h2>全台預售屋實價登錄</h2><small id="stamp">讀取資料中…</small></div>
+<div class="pick"><select id="city" aria-label="縣市" disabled><option>選擇縣市</option></select><select id="district" aria-label="行政區" disabled><option>選擇行政區</option></select><select id="project" aria-label="建案" disabled><option>選擇建案</option></select><button id="apply" disabled>帶入兩期均價</button></div>
+<div id="trend" aria-live="polite"></div>
+<small><a href="https://plvr.land.moi.gov.tw/DownloadSeason_ajax_list">內政部實價登錄</a> · 每日檢查更新。自民國 110 年第 3 季起，合併歷史季檔與已收集的當期檔，近期批次可能不完整。依交易季計算每筆登錄單價的算術平均，排除已標示解約者。舊檔可能缺解約欄位，同名建案、樓層及車位差異會影響比較。帶入後仍可修改。</small>
+</section>
 <article><section><h2>01　兩戶合約條件</h2><form id="data">
 <label><span>相同坪數（坪）</span><input type="number" min=".01" step="any" required value="48.5"></label>
 <label><span>預售<em class="late">後期</em>單價（萬／坪）</span><input type="number" min=".01" step="any" required value="40.3"></label>
@@ -75,4 +82,54 @@ document.addEventListener('pointerdown',e=>{if(e.target.tagName!=='I')el('tip').
 document.addEventListener('keydown',e=>{if(e.key==='Escape')el('tip').hidden=true});
 el('adjust').oninput=e=>{fields[4].value=e.target.value;update()};el('data').oninput=e=>{if(e.target===el('slider'))fields[4].value=e.target.value;update()};
 el('reset').onclick=()=>{el('data').reset();update()};update()
+const city=el('city'),district=el('district'),project=el('project'),apply=el('apply'),trend=el('trend');
+let db,quotes=[];
+function options(node,items,title){
+ node.replaceChildren(new Option(title,''));
+ Object.keys(items).sort((a,b)=>a.localeCompare(b,'zh-Hant')).forEach(k=>node.add(new Option(k,k)));
+ node.disabled=node.length<2
+}
+function showMarket(){
+ apply.disabled=true;trend.replaceChildren();
+ const projects=db[city.value]?.[district.value];
+ const group=project.value?[projects[project.value]]:projects?Object.values(projects):city.value?Object.values(db[city.value]).flatMap(Object.values):[];
+ const sums={};
+ for(const entry of group)for(const [q,[v,n]] of Object.entries(entry)){
+ const t=sums[q]??=[0,0];t[0]+=v*n;t[1]+=n
+ }
+ quotes=Object.keys(sums).sort().map(q=>[q,+(sums[q][0]/sums[q][1]).toFixed(2),sums[q][1]]);
+ if(!quotes.length)return;
+ const headline=document.createElement('div');
+ headline.textContent=(project.value||district.value||city.value)+' ｜ 每坪均價（萬元）';
+ trend.append(headline);
+ const chart=document.createElement('div');chart.className='history';
+ const peak=Math.max(...quotes.map(t=>t[1]));
+ quotes.forEach(([q,v,n],idx)=>{
+ const item=document.createElement('div'),bar=document.createElement('div');
+ bar.style.height=70*v/peak+'px';bar.style.background=idx===0?'#168673':idx===quotes.length-1?'#bd5722':'#90aba6';
+ item.append(v.toFixed(2),bar,q,document.createElement('br'),n+' 筆');chart.append(item)
+ });
+ const caption=document.createElement('b');
+ caption.textContent=quotes.length<2?'只有一季資料，請手動試算。':'前期 '+quotes[0][0]+' · '+quotes[0][1]+' 萬／坪　→　後期 '+quotes.at(-1)[0]+' · '+quotes.at(-1)[1]+' 萬／坪';
+ trend.append(chart,caption);
+ apply.disabled=!project.value||quotes.length<2;
+}
+city.onchange=()=>{options(district,db[city.value]||{},'選擇行政區');district.onchange()};
+district.onchange=()=>{options(project,db[city.value]?.[district.value]||{},'選擇建案');showMarket()};
+project.onchange=showMarket;
+apply.onclick=()=>{fields[1].value=quotes.at(-1)[1];fields[2].value=quotes[0][1];update();el('data').scrollIntoView({block:'center'})};
+el('reset').addEventListener('click',()=>{if(db){city.value='';city.onchange()}});
+async function loadMarket(){
+ for(const url of ['https://raw.githubusercontent.com/alex15ander/presale-switch/main/prices.json','./prices.json']){
+ try{
+ const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(20000)});
+ if(!response.ok)continue;
+ const payload=await response.json();
+ db=payload.data;for(const c of Object.values(db)){if(c['']){c['行政區未提供']=c[''];delete c['']}}options(city,db,'選擇縣市');
+ el('stamp').textContent='當期檔 '+payload.date+' · 季檔至 '+payload.last.replace('S','Q')+' · '+payload.count.toLocaleString()+' 筆';return
+ }catch{}
+ }
+ el('stamp').textContent='行情暫時無法載入，仍可手動輸入';
+}
+loadMarket()
 </script></html>
