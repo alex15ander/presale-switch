@@ -10,6 +10,7 @@ article{align-items:start;grid-template-columns:minmax(330px,36%) minmax(0,1fr)}
 @media(max-width:820px){article{display:flex;flex-direction:column;align-items:stretch}main{max-width:650px}section,aside{padding:16px}.row{font-size:14px}header{letter-spacing:0;font-size:14px}button{font-size:13px;padding:7px 9px}input[type=number]{width:90px}label{min-height:44px}#mini{display:block;text-align:center}input[type=range]{height:30px;margin:4px 0}.track{height:32px}}
 @media print{#tip{display:none}article{display:block}article>section{position:static}#graph,.note,aside{break-inside:avoid}}
 .market{margin-bottom:20px;padding:18px 22px}.market h2{margin:0}.market .row{flex-wrap:wrap;margin-top:0}.pick{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;margin-bottom:10px}select{min-width:0;padding:10px;border-radius:10px;border:1px solid #bacdc5;background:white;font-size:16px;color:inherit}#apply{background:#126958;color:white}#apply:disabled{background:#dde7e3;color:#526660;cursor:default}.history{display:flex;align-items:end;gap:10px;overflow-x:auto;padding:10px 0;font-size:13px;text-align:center}.history>div{min-width:54px;flex:1}.history>div>div{max-width:48px;margin:auto;border-radius:5px 5px 0 0}#trend:not(:empty){margin:12px 0;padding:12px;background:#f2f7f4;border-radius:12px;font-size:14px}@media(max-width:760px){.pick{grid-template-columns:1fr 1fr}.pick>*{min-width:0}#project,#apply{grid-column:1/-1}.market{padding:14px}}@media print{.history{display:none}}
+label>span{min-width:0;overflow-wrap:anywhere}label>select{max-width:58%;width:190px}label>input{flex-shrink:0}#eligibility{width:100%;max-width:100%;margin:8px 0}#data fieldset{border:1px solid #dfe6dd;border-radius:12px;margin:15px 0;padding:12px;min-width:0}#data legend{font-size:14px;font-weight:700}#basis{margin-top:12px;padding:10px;background:#edf6eb;border-radius:10px;font-size:14px;overflow-wrap:anywhere}#basis[hidden],#details[hidden]{display:none}#data small{display:block}#bothPanel{margin-top:16px}#both .row{align-items:start}.sparse{color:#87440f;font-weight:700}.row b{overflow-wrap:anywhere} @media(max-width:420px){#data fieldset{padding:8px}label>select{max-width:56%;font-size:14px}input[type=number]{width:90px}#data small{font-size:13px}}
 </style>
 <div id="tip" role="tooltip" hidden></div><main><header>購屋試算<div><button id="reset">重設</button> <button onclick="print()">列印 / PDF</button></div></header>
 <h1>預售屋買貴了，解約換房划算嗎？</h1><p>站在預售<em class="late">後期</em>買方的角度，比較繼續履約與解約後承接 預售<em class="early">前期</em>戶的總支出。</p>
@@ -23,36 +24,70 @@ article{align-items:start;grid-template-columns:minmax(330px,36%) minmax(0,1fr)}
 <label><span>相同坪數（坪）</span><input type="number" min=".01" step="any" required value="48.5"></label>
 <label><span>預售<em class="late">後期</em>單價（萬／坪）</span><input type="number" min=".01" step="any" required value="40.3"></label>
 <label><span>預售<em class="early">前期</em>原單價（萬／坪）</span><input type="number" min=".01" step="any" required value="31.5"></label>
-<label><span>兩戶各自違約金率（%）</span><input type="number" min="0" max="100" step="any" required value="15"></label>
+<label for="eligibility"><span>前期戶換約資格（須自行確認）</span></label>
+<select id="eligibility"><option value="unknown">尚未確認</option><option value="no">不符合／不能換約</option><option value="yes">已確認可依法承接（情境試算）</option></select>
+<small>修改坪數、任一單價或重新帶入行情時，將清除換約資格及解約金額，避免沿用其他案件的資料。先查被承接契約的簽約日期、適用限制或法定例外及核准文件，並核對契約狀態與交易條件。2023/7/1 起施行的換約限制原則上不溯及原先已簽的契約，但施行後的新受讓人仍受限制；建商同意不等於已符合資格。<a href="https://www.moi.gov.tw/News_Content.aspx?n=2&s=275636&sms=9009">內政部說明</a> · <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=D0060009&flno=47-4">平均地權條例第47條之4</a></small>
+<fieldset><legend>後期戶解約成本</legend>
+<label for="lateMode"><span>解約金額依據</span><select id="lateMode"><option value="unknown">未知／尚未核對</option><option value="actual">已確認實際淨成本</option><option value="breach">特定付款違約假設</option></select></label>
+<label for="lateRate"><span>約定沒收比例（%）</span><input id="lateRate" type="number" min="0" max="15" step="any" value="15" disabled></label>
+<label for="latePaid"><span>後期戶已繳價款（萬元）</span><input id="latePaid" type="number" min="0" step="any" placeholder="待查" disabled></label>
+<label for="lateActual"><span>實際解約淨成本（萬元）</span><input id="lateActual" type="number" min="0" step="any" placeholder="待查" disabled></label>
+<small>已確認實際淨成本指損失（已繳款扣除退款，加上已確認應付解約費用，不重複計費），全額退還且無費用可填0。付款違約假設只適用買方違反付款條件且適用契約範本第24條第4款的情境；以約定比例（最高15%）與已繳價款較低者估算沒收金額，不是所有解約的法律上限。<a href="https://www.ey.gov.tw/File/2061F084901E0675">契約範本</a></small>
+</fieldset>
+<fieldset><legend>前期戶另行解約（獨立參考）</legend>
+<label for="earlyMode"><span>解約金額依據</span><select id="earlyMode"><option value="unknown">未知／尚未核對</option><option value="actual">已確認實際淨成本</option><option value="breach">特定付款違約假設</option></select></label>
+<label for="earlyRate"><span>約定沒收比例（%）</span><input id="earlyRate" type="number" min="0" max="15" step="any" value="15" disabled></label>
+<label for="earlyPaid"><span>前期戶已繳價款（萬元）</span><input id="earlyPaid" type="number" min="0" step="any" placeholder="待查" disabled></label>
+<label for="earlyActual"><span>實際解約淨成本（萬元）</span><input id="earlyActual" type="number" min="0" step="any" placeholder="待查" disabled></label>
+</fieldset>
 <hr><h2>02　實際換房條件</h2>
 <label><span>預售<em class="early">前期</em>戶加價（萬元）</span><input type="number" step="any" required value="0"></label>
 <input id="slider" type="range" min="-250" max="100" value="0" aria-label="調整總加價"><small>拖曳模擬議價，折讓請填負數。填 0 代表按原價承接。</small>
 <label><span>額外費用（萬元）</span><input type="number" min="0" step="any" required value="0"></label>
-<small>可合計仲介費、手續費、稅費及其他新增支出。</small></form><hr><b id="mini"></b></section>
+<small>可合計仲介費、手續費、稅費及其他新增支出，請勿與實際解約淨成本重複填寫。</small></form><hr><b id="mini"></b></section>
 <div><aside aria-live="polite"><svg viewBox="0 0 240 210" fill="none" stroke="#b8efcf" stroke-width="2"><path d="M2 210V95L70 64 114 87V210M70 64V210M114 87V30L175 5 237 38V210M175 5V210M12 113L58 94M12 134L58 115M12 155L58 136M12 176L58 157M127 48L163 33M127 74L163 59M127 100L163 85M127 126L163 111M127 152L163 137M127 178L163 163M190 36V210M205 44V210M220 52V210"/></svg><div id="result"></div></aside>
-<section id="details"><h2>總支出比較 <small>／ 萬元</small></h2>
+<div id="basis" role="status" hidden></div><section id="details" hidden><h2>總支出比較 <small>／ 萬元</small></h2>
 <div class="row"><span>繼續履約 · 預售<em class="late">後期</em>戶</span><b id="original"></b></div><div class="track"><i id="stay"></i></div>
 <div class="row"><span>解約換房 · 承接 預售<em class="early">前期</em>戶</span><b id="total"></b></div><div class="track"><i id="buy"></i><i id="fee"></i><i id="extra"></i></div>
-<small>滑鼠移到色條或點按查看金額與占比</small><div id="lines"></div><hr><h2>損益兩平交會圖</h2><div class="key"><span>━ 後期買方打平價</span><span>━ 前期賣方開價</span><span>● 目前開價</span></div><div id="graph"></div><input id="adjust" type="range" min="-250" max="100" aria-label="圖表調整前期加價"><div class="row"><small>拖曳調整前期加價</small><b id="amount"></b></div><div class="note" id="limit"></div><hr><h2>如果兩戶各自解約</h2><div id="both"></div><small>承接情境假設 預售<em class="early">前期</em>戶轉讓合約，只有 預售<em class="late">後期</em>戶解約。若兩戶都解約，需另向建商確認重新出售價格。</small></section></div></article>
-<footer>試算以單價 × 坪數作為房地總價，未另計車位。違約金按輸入比例估算，實際金額須核對契約、已繳價款與解約條件。能否換約須依簽約日期及適用法規判斷，並確認契約狀態、建商同意及承接價格。請先確認可承接再解約。<a href="https://pip.moi.gov.tw/V3/G/SCRG0501.aspx">內政部案例</a></footer></main>
+<small>滑鼠移到色條或點按查看金額與占比</small><div id="lines"></div><hr><h2>損益兩平交會圖</h2><div class="key"><span>━ 後期買方打平價</span><span>━ 前期賣方開價</span><span>● 目前開價</span></div><div id="graph"></div><input id="adjust" type="range" min="-250" max="100" aria-label="圖表調整前期加價"><div class="row"><small>拖曳調整前期加價</small><b id="amount"></b></div><div class="note" id="limit"></div></section><section id="bothPanel"><h2>如果兩戶各自解約</h2><div id="both"></div><small>承接情境假設 預售<em class="early">前期</em>戶轉讓合約，只有 預售<em class="late">後期</em>戶解約。若兩戶都解約，需另向建商確認重新出售價格。</small></section></div></article>
+<footer>試算以單價 × 坪數作為房地總價，未另計車位。僅供比較假設總支出，不是解約或換約建議；應先請地政、法律專業及契約當事人核對具體文件與實際款項。<a href="https://pip.moi.gov.tw/V3/G/SCRG0501.aspx">內政部案例</a></footer></main>
 <script>
-const el=id=>document.getElementById(id), fields=[...document.querySelectorAll('input[type=number]')],fmt=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:4}),row=(s,n)=>'<div class="row"><span>'+s+'</span><b>'+fmt(n)+'</b></div>',put=(id,s)=>el(id).innerHTML=s;
+const el=id=>document.getElementById(id), fields=[...document.querySelectorAll('input[type=number]')].filter(f=>!f.id),fmt=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:4}),row=(s,n)=>'<div class="row"><span>'+s+'</span><b>'+fmt(n)+'</b></div>',put=(id,s)=>el(id).innerHTML=s;
+let marketBasis=null;
+const num=id=>el(id).valueAsNumber;
+function feeFor(prefix,total){
+ const mode=el(prefix+'Mode').value;
+ for(const key of ['Rate','Paid','Actual'])el(prefix+key).disabled=mode==='unknown'||(mode==='actual'?key!=='Actual':key==='Actual');
+ const valid=n=>Number.isFinite(n)&&n>=0;
+ if(mode==='actual'){const n=num(prefix+'Actual');return valid(n)?{value:n,label:'已確認實際解約淨成本'}:null}
+ if(mode==='breach'){const r=num(prefix+'Rate'),paid=num(prefix+'Paid');return valid(r)&&r<=15&&valid(paid)&&paid<=total?{value:Math.min(total*r/100,paid),label:'特定付款違約假設沒收金額'}:null}
+ return null
+}
 function update(){
-const [area,a,b,r,p,x]=fields.map(f=>f.valueAsNumber),A=a*area,B=b*area,C=B+p,F=A*r/100,T=C+F+x,N=Math.round((A-T)*10000),M=Math.max(A,T);
+const [area,a,b,p,x]=fields.map(f=>f.valueAsNumber),A=a*area,B=b*area,C=B+p;
+const baseValid=[area,a,b,p,x,A,B,C].every(Number.isFinite)&&area>0&&a>0&&b>0&&x>=0&&C>=0;
+const late=feeFor('late',A),early=feeFor('early',B);
+const eligible=el('eligibility').value;
 el('adjust').value=el('slider').value=p||0;put('amount',fmt(p||0)+' 萬元');
-const bad=!el('data').checkValidity()||C<0||!Number.isFinite(N);
-el('details').hidden=bad;
-if(bad){put('mini','請確認輸入值');put('result','請填妥數字，坪數和單價須為正，承接總價不可為負。');return}
-const title=N>0?'換房可省':N<0?'換房多花':'兩案支出相同';
+el('basis').hidden=!marketBasis;
+if(marketBasis){const {name,first,last}=marketBasis,changed=a!==last[1]||b!==first[1];el('basis').textContent=name+'｜帶入最早 '+first[0]+'（'+first[2]+'筆）／最新 '+last[0]+'（'+last[2]+'筆）'+(changed?'；單價已手動調整':'')+'。非選定同戶、非估價。'+(Math.min(first[2],last[2])<10?'⚠ 至少一季樣本少於10筆，可能受個案影響。':'');}
+const bothText=(name,fee)=>'<div class="row"><span>'+name+'</span><b>'+(baseValid&&fee?fmt(fee.value)+' 萬元（'+fee.label+'）':'待確認／未填妥')+'</b></div>';
+put('both',bothText('後期戶各自解約',late)+bothText('前期戶各自解約',early));
+const message=!baseValid?'請填妥坪數、單價、加價與額外費用；總價不可為負。':eligible==='no'?'已選擇不符合換約資格，不顯示承接比較。':eligible!=='yes'?'尚未確認合法換約資格，不顯示承接比較。':!late?'請核對後期戶實際解約淨成本，或填妥特定付款違約的比例及已繳價款（不得超過總價）。':null;
+const F=late?.value,T=C+F+x,N=Math.round((A-T)*10000),M=Math.max(A,T);
+el('details').hidden=!!message||!Number.isFinite(N);
+el('tip').hidden=true;
+if(el('details').hidden){document.querySelector('aside').classList.remove('loss');put('mini','待確認');put('result',message||'金額超出可試算範圍');put('graph','');put('limit','');return}
+const title=N>0?'情境差額：換房支出較低':N<0?'情境差額：換房支出較高':'情境差額：兩案支出相同';
 document.querySelector('aside').classList.toggle('loss',N<0);
 put('mini',title+' '+fmt(Math.abs(N)/10000)+' 萬元');
 put('result',title+'<strong>'+fmt(Math.abs(N)/10000)+' 萬元</strong>相差 '+Math.abs(N).toLocaleString('zh-TW')+' 元 ｜ 約占原總價 '+(Math.abs(N)/100/A).toFixed(2)+'%');
 put('original',fmt(A));put('total',fmt(T));
 for(const [k,v] of Object.entries({stay:A,buy:C,fee:F,extra:x}))el(k).style.width=v/M*100+'%';
-put('lines',row('預售<em class="early">前期</em>原總價',B)+row('🟢 實際承接總價',C)+row('兩案房價差額',A-C)+row('🟠 扣除 預售<em class="late">後期</em>違約金',F)+row('🟣 扣除額外費用',x));
+put('lines',row('預售<em class="early">前期</em>原總價',B)+row('🟢 實際承接總價',C)+row('兩案房價差額',A-C)+row('🟠 扣除後期戶解約成本（'+late.label+'）',F)+row('🟣 扣除額外費用',x));
 const L=A-F-x;
 el('tip').hidden=true;
-for(const [id,name,v,base] of [['stay','後期原合約總價',A,A],['buy','前期承接總價',C,T],['fee','後期解約違約金',F,T],['extra','額外費用',x,T]]){
+for(const [id,name,v,base] of [['stay','後期原合約總價',A,A],['buy','前期承接總價',C,T],['fee','後期解約成本',F,T],['extra','額外費用',x,T]]){
  const bar=el(id),tip=el('tip'),label=name+' '+fmt(v)+' 萬元（占本案 '+(base?100*v/base:0).toFixed(1)+'%）';
  bar.tabIndex=v?0:-1;bar.setAttribute('aria-label',label);bar.setAttribute('role','img');
  bar.onpointermove=bar.onclick=bar.onfocus=e=>{
@@ -75,13 +110,14 @@ ${[0,.5,1].map(k=>{let v=lo+k*(hi-lo);return '<path stroke="#cbdad5" d="M64 '+Y(
 <rect x="${tx-78}" y="${ty}" width="156" height="29" rx="7" fill="#153e39"/><text class="point" x="${tx}" y="${ty+19}" text-anchor="middle">打平 ${fmt(L)} 萬</text>
 ${mark(202,260,'前期賣方加價（萬元）')}</svg>目前開價 ${fmt(C)} 萬元，${N===0?'剛好打平':(N>0?'低於':'高於')+'打平價 '+fmt(Math.abs(N)/10000)+' 萬元'}。`);
 
-put('limit',L<0?'違約金和費用已超過原總價。':'<b>損益兩平</b>　承接總價 '+fmt(L)+' 萬元，約 '+fmt(L/area)+' 萬／坪。相較 預售<em class="early">前期</em>原價，'+(L>=B?'加價 '+fmt(L-B):'折讓 '+fmt(B-L))+' 萬元時打平，低於此總價才省錢。');
-put('both',row('預售<em class="late">後期</em>戶違約金（萬元）',F)+row('預售<em class="early">前期</em>戶違約金（萬元）',B*r/100))}
+put('limit',L<0?'違約金和費用已超過原總價。':'<b>損益兩平</b>　承接總價 '+fmt(L)+' 萬元，約 '+fmt(L/area)+' 萬／坪。相較 預售<em class="early">前期</em>原價，'+(L>=B?'加價 '+fmt(L-B):'折讓 '+fmt(B-L))+' 萬元時打平，低於此總價在本假設下支出較低。');
+}
 addEventListener('scroll',()=>el('tip').hidden=true);
 document.addEventListener('pointerdown',e=>{if(e.target.tagName!=='I')el('tip').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')el('tip').hidden=true});
-el('adjust').oninput=e=>{fields[4].value=e.target.value;update()};el('data').oninput=e=>{if(e.target===el('slider'))fields[4].value=e.target.value;update()};
-el('reset').onclick=()=>{el('data').reset();update()};update()
+function clearContractChecks(){el('eligibility').value='unknown';for(const prefix of ['late','early']){el(prefix+'Mode').value='unknown';el(prefix+'Paid').value='';el(prefix+'Actual').value='';}}
+el('adjust').oninput=e=>{fields[3].value=e.target.value;update()};el('data').oninput=e=>{if(e.target===el('slider'))fields[3].value=e.target.value;else if(fields.slice(0,3).includes(e.target))clearContractChecks();update()};
+el('reset').onclick=()=>{el('data').reset();marketBasis=null;update()};update()
 const city=el('city'),district=el('district'),project=el('project'),apply=el('apply'),trend=el('trend');
 let db,quotes=[];
 function options(node,items,title){
@@ -110,14 +146,14 @@ function showMarket(){
  item.append(v.toFixed(2),bar,q,document.createElement('br'),n+' 筆');chart.append(item)
  });
  const caption=document.createElement('b');
- caption.textContent=quotes.length<2?'只有一季資料，請手動試算。':'前期 '+quotes[0][0]+' · '+quotes[0][1]+' 萬／坪　→　後期 '+quotes.at(-1)[0]+' · '+quotes.at(-1)[1]+' 萬／坪';
+ caption.textContent=quotes.length<2?'只有一季資料，請手動試算。':'前期 '+quotes[0][0]+' · '+quotes[0][1]+' 萬／坪（'+quotes[0][2]+'筆）　→　後期 '+quotes.at(-1)[0]+' · '+quotes.at(-1)[1]+' 萬／坪（'+quotes.at(-1)[2]+'筆）；最早／最新可取得季資料，非同戶。'+(Math.min(quotes[0][2],quotes.at(-1)[2])<10?' ⚠ 樣本過少（少於10筆）。':'');
  trend.append(chart,caption);
  apply.disabled=!project.value||quotes.length<2;
 }
 city.onchange=()=>{options(district,db[city.value]||{},'選擇行政區');district.onchange()};
 district.onchange=()=>{options(project,db[city.value]?.[district.value]||{},'選擇建案');showMarket()};
 project.onchange=showMarket;
-apply.onclick=()=>{fields[1].value=quotes.at(-1)[1];fields[2].value=quotes[0][1];update();el('data').scrollIntoView({block:'center'})};
+apply.onclick=()=>{marketBasis={name:project.value,first:[...quotes[0]],last:[...quotes.at(-1)]};fields[1].value=quotes.at(-1)[1];fields[2].value=quotes[0][1];clearContractChecks();update();el('data').scrollIntoView({block:'center'})};
 el('reset').addEventListener('click',()=>{if(db){city.value='';city.onchange()}});
 async function loadMarket(){
  for(const url of ['https://raw.githubusercontent.com/alex15ander/presale-switch/main/prices.json','./prices.json']){
